@@ -112,8 +112,20 @@ export default function Footer() {
       {/* Bottom Dark Forest Green Bar */}
       <div className="bg-[#0F5C28] border-t border-white/15">
         <div className="site-container py-3.5 flex flex-col md:flex-row items-center justify-between gap-3 text-[12px] text-white/90">
-          <p className="font-medium">
-            © সর্বস্বত্ব সংরক্ষিত ২০২৬ · {BRAND.banglaName} ({BRAND.name})
+          <p className="font-medium flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1">
+            <span>© সর্বস্বত্ব সংরক্ষিত ২০২৬ · {BRAND.banglaName} ({BRAND.name})</span>
+            <span className="opacity-50">|</span>
+            <span>
+              Powered by{" "}
+              <a
+                href="https://desktopit.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#bbf7d0] hover:text-white underline underline-offset-2 transition-colors"
+              >
+                Desktop IT
+              </a>
+            </span>
           </p>
 
           <nav aria-label="ফুটার লিংক" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
