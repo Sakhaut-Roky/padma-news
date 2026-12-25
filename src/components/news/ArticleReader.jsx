@@ -27,9 +27,15 @@ export function formatTime(value) {
 }
 
 function splitSentences(text = "") {
-  return String(text)
-    .replace(/\s+/g, " ")
-    .split(/(?<=[।.!?])\s+/)
+  const normalized = String(text).replace(/\s+/g, " ").trim();
+  if (!normalized) return [];
+  // Prefer Bangla sentence terminator `।`, `!`, `?`.
+  // Only split on ASCII `.` if the text contains no `।` (e.g. English articles),
+  // so Bangla abbreviations like "মো." / "ড." / "নং." never break sentences.
+  const hasDari = normalized.includes("।");
+  const splitter = hasDari ? /(?<=[।!?])\s+/ : /(?<=[.!?])\s+/;
+  return normalized
+    .split(splitter)
     .map((s) => s.replace(/^[•\-–—\d০-৯.)\s]+/, "").trim())
     .filter((s) => s.length >= 18);
 }
@@ -41,7 +47,7 @@ function splitSentences(text = "") {
  */
 function buildSummaryPoints(aiSummary = "", content = []) {
   const fromAi = plainParagraphs(aiSummary)
-    .flatMap((line) => line.split(/(?<=[।.!?])\s+/))
+    .flatMap((line) => splitSentences(line).length > 0 ? splitSentences(line) : [line])
     .map((p) => p.replace(/^[•\-–—\s]+/, "").trim())
     .filter(Boolean);
   if (fromAi.length > 0) return fromAi.slice(0, 5);
