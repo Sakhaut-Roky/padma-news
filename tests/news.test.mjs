@@ -148,17 +148,31 @@ test("failed news requests produce an error state with no sample news", async (t
   assert.deepEqual(data.categories, []);
 });
 
-test("detail lookups encode a Bangla slug exactly once and distinguish missing from failed", async (t) => {
+test("detail lookups encode a Bangla slug exactly once, unwrap { data }, and distinguish missing from failed", async (t) => {
   let requested = "";
   t.mock.method(globalThis, "fetch", async (url) => {
     requested = url;
-    return json(article);
+    return json({ data: article });
   });
   const data = await getArticle(encodeURIComponent(article.slug));
   assert.equal(data.article.id, article.slug);
+  assert.equal(data.article.slug, article.slug);
+  assert.equal(data.article.title, article.title);
   assert.ok(requested.endsWith(encodeURIComponent(article.slug) + "/"));
   globalThis.fetch = async () => json({}, 404);
   assert.equal((await getArticle("missing")).notFound, true);
   globalThis.fetch = async () => json({}, 503);
   assert.equal((await getArticle("failed")).error, true);
+});
+
+test("normalization maps bullet_points, audio_url, and updatedISO cleanly", () => {
+  const data = normalizeArticle({
+    ...article,
+    bullet_points: ["প্রথম পয়েন্ট।", "দ্বিতীয় পয়েন্ট।"],
+    audio_url: "https://api.padmanews24.com/media/audio/test.mp3",
+    updated_at: "2026-11-10T05:30:00Z",
+  });
+  assert.equal(data.aiSummary, "প্রথম পয়েন্ট।\nদ্বিতীয় পয়েন্ট।");
+  assert.equal(data.audioUrl, "https://api.padmanews24.com/media/audio/test.mp3");
+  assert.equal(data.updatedISO, "2026-11-10T05:30:00Z");
 });

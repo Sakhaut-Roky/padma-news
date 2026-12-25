@@ -43,18 +43,22 @@ export function resolveArticleAuthor(article = {}) {
 export function normalizeArticle(article) {
   const published = article.published_at || article.created_at;
   const content = plainParagraphs(article.content);
-  const summary = plainParagraphs(article.ai_summary).join(" ");
+  const rawSummary = Array.isArray(article.bullet_points)
+    ? article.bullet_points.join("\n")
+    : article.ai_summary || article.summary || "";
+  const summary = plainParagraphs(rawSummary).join("\n");
   return {
     id: article.slug,
+    slug: article.slug,
     apiId: article.id,
     title: article.title,
     category: article.category?.slug || "",
     categoryLabel: article.category?.name || "সংবাদ",
     image: safeUrl(article.featured_image || article.featured_image_url),
-    subtitle: article.excerpt || summary || content[0] || "",
+    subtitle: article.excerpt || plainParagraphs(rawSummary)[0] || content[0] || "",
     content,
     aiSummary: summary,
-    audioUrl: safeUrl(article.audio_file_url),
+    audioUrl: safeUrl(article.audio_file_url || article.audio_url),
     audioStatus: article.audio_status || "",
     audioDelayed: Boolean(article.audio_is_delayed),
     videoUrl: safeVideoUrl(article.video_url),
@@ -62,6 +66,7 @@ export function normalizeArticle(article) {
       ?.map((p) => (typeof p === "string" ? safeUrl(p) : safeUrl(p.url)))
       .filter(Boolean),
     publishedISO: published || "",
+    updatedISO: article.updated_at || published || "",
     publicationDate: publicationDate(published),
     publishedAt: publicationDate(published)
       ? new Date(published).toLocaleDateString("bn-BD", {

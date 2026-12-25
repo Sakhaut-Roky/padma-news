@@ -290,9 +290,11 @@ export default async function NewsDetailPage({ params }) {
               ) : null}
             </div>
 
-            {/* Audio Edition + AI Summary ("সংবাদটি এক নজরে") + View Tracker */}
+            {/* Audio Edition + Summary Bullet Points ("সংবাদটি এক নজরে") + View Tracker */}
             <ArticleReader
               id={article.id}
+              title={article.title}
+              content={article.content}
               audioUrl={article.audioUrl}
               audioStatus={article.audioStatus}
               audioDelayed={article.audioDelayed}
